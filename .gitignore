@@ -1,0 +1,10 @@
+target/
+build/
+bin/
+*.class
+*.jar
+.settings/
+.classpath
+.project
+.idea/
+*.iml
