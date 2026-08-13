@@ -1,0 +1,2351 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZERO CAP — Zero-Capital Peer-to-Peer Student Economy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #09090b;
+            --surface: #121216;
+            --surface-2: #1a1a20;
+            --surface-3: #22222b;
+            --text: #f4f4f5;
+            --muted: #a1a1aa;
+            --muted-dark: #52525b;
+            --primary: #22c55e;
+            --primary-hover: #16a34a;
+            --primary-glow: rgba(34, 197, 94, 0.15);
+            --accent: #06b6d4;
+            --accent-glow: rgba(6, 182, 212, 0.15);
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border: #27272a;
+            --border-highlight: #3f3f46;
+            --radius-sm: 6px;
+            --radius: 12px;
+            --radius-lg: 20px;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Plus Jakarta Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --font-serif: 'Instrument Serif', serif;
+            --transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--font-body);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            overflow-x: hidden;
+            background: radial-gradient(circle at 50% 0%, rgba(34, 197, 94, 0.03) 0%, transparent 50%),
+                        radial-gradient(circle at 100% 100%, rgba(6, 182, 212, 0.02) 0%, transparent 40%),
+                        var(--bg);
+            min-height: 100vh;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--surface-3);
+            border-radius: var(--radius-sm);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--muted-dark);
+        }
+
+        /* Custom Cursor */
+        .custom-cursor {
+            pointer-events: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 9999;
+            border-radius: 50%;
+            transition: transform 0.15s ease-out, width 0.2s, height 0.2s, background-color 0.2s;
+            mix-blend-mode: difference;
+        }
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background: #fff;
+            transform: translate(-50%, -50%);
+        }
+        .cursor-ring {
+            width: 36px;
+            height: 36px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, border-color 0.3s;
+        }
+        body:hover .cursor-ring.hovered {
+            width: 60px;
+            height: 60px;
+            border-color: var(--primary);
+            background: rgba(34, 197, 94, 0.05);
+        }
+
+        @media (max-width: 1024px) {
+            .custom-cursor { display: none !important; }
+        }
+
+        /* Utility Classes */
+        .container {
+            width: 100%;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        @media(max-width: 768px) {
+            .container { padding: 0 1.25rem; }
+        }
+
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .grid { display: grid; }
+        .gap-1 { gap: 0.25rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-4 { gap: 1rem; }
+        .gap-6 { gap: 1.5rem; }
+        .gap-8 { gap: 2rem; }
+        .gap-12 { gap: 3rem; }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 0.85rem;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .tag-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--primary);
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 0.85rem 1.75rem;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+        .btn-primary {
+            background: var(--text);
+            color: var(--bg);
+            border-color: var(--text);
+        }
+        .btn-primary:hover {
+            background: var(--muted);
+            border-color: var(--muted);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(244, 244, 245, 0.2);
+        }
+        .btn-accent {
+            background: var(--primary);
+            color: #000;
+            border-color: var(--primary);
+        }
+        .btn-accent:hover {
+            background: #1eb854;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px var(--primary-glow);
+        }
+        .btn-outline {
+            background: transparent;
+            color: var(--text);
+            border-color: var(--border-highlight);
+        }
+        .btn-outline:hover {
+            background: var(--surface-2);
+            border-color: var(--muted);
+            transform: translateY(-2px);
+        }
+
+        /* Navbar */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            transition: var(--transition);
+            background: transparent;
+            border-bottom: 1px solid transparent;
+        }
+        header.scrolled {
+            background: rgba(9, 9, 11, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom-color: var(--border);
+            padding: 0.75rem 0;
+        }
+        .nav-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 80px;
+            transition: height 0.3s;
+        }
+        header.scrolled .nav-container {
+            height: 64px;
+        }
+
+        /* MONSTROUS & ULTRA-ATTRACTIVE LOGO SYSTEM */
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            text-decoration: none;
+            color: var(--text);
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1.35rem;
+            letter-spacing: -0.04em;
+            position: relative;
+        }
+        .logo-mark {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #22c55e 0%, #06b6d4 50%, #8b5cf6 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-weight: 900;
+            color: #fff;
+            font-size: 1.4rem;
+            position: relative;
+            box-shadow: 0 0 25px rgba(34, 197, 94, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+        }
+        .logo-mark::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+            transform: rotate(45deg) translateX(-100%);
+            animation: logo-shine 4s infinite linear;
+        }
+        @keyframes logo-shine {
+            0% { transform: rotate(45deg) translateX(-100%); }
+            20% { transform: rotate(45deg) translateX(100%); }
+            100% { transform: rotate(45deg) translateX(100%); }
+        }
+        .logo:hover .logo-mark {
+            transform: scale(1.1) rotate(-6deg);
+            box-shadow: 0 0 35px rgba(6, 182, 212, 0.6), inset 0 2px 6px rgba(255, 255, 255, 0.6);
+        }
+        .logo-text-wrapper {
+            display: flex;
+            flex-direction: column;
+            line-height: 1;
+        }
+        .logo-main-text {
+            font-family: var(--font-display);
+            font-weight: 900;
+            font-size: 1.35rem;
+            letter-spacing: -0.05em;
+            background: linear-gradient(135deg, #fff 30%, #a1a1aa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+        .logo-sub-text {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            color: var(--primary);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-top: 3px;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(34, 197, 94, 0.4);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            list-style: none;
+        }
+        @media(max-width: 900px) {
+            .nav-links { display: none; }
+        }
+        .nav-link {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        .nav-link:hover, .nav-link.active {
+            color: var(--text);
+        }
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text);
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+        @media(max-width: 900px) {
+            .mobile-menu-btn { display: block; }
+        }
+
+        /* Mobile Drawer */
+        .mobile-drawer {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            background: var(--surface);
+            border-left: 1px solid var(--border);
+            z-index: 1000;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: -20px 0 50px rgba(0,0,0,0.5);
+        }
+        .mobile-drawer.open {
+            right: 0;
+        }
+        .mobile-drawer-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .mobile-nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+        .mobile-nav-link {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .mobile-nav-link:hover {
+            color: var(--primary);
+        }
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            padding: 180px 0 100px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 4rem;
+            align-items: center;
+        }
+        @media(max-width: 1024px) {
+            .hero-grid { grid-template-columns: 1fr; gap: 3rem; }
+            .hero { padding: 140px 0 80px; }
+        }
+        .hero-content h1 {
+            font-family: var(--font-display);
+            font-size: clamp(3rem, 6vw, 5.5rem);
+            font-weight: 800;
+            line-height: 0.95;
+            letter-spacing: -0.04em;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+        }
+        .hero-content h1 span {
+            color: transparent;
+            -webkit-text-stroke: 1.5px var(--text);
+            transition: var(--transition);
+        }
+        .hero-content h1 span.highlight {
+            color: var(--primary);
+            -webkit-text-stroke: 0px;
+            text-shadow: 0 0 30px var(--primary-glow);
+        }
+        .hero-content p {
+            font-size: 1.15rem;
+            color: var(--muted);
+            max-width: 540px;
+            line-height: 1.6;
+            margin-bottom: 2.5rem;
+        }
+        .hero-cta-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 2.5rem;
+        }
+        .hero-badges {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--muted);
+            border-top: 1px solid var(--border);
+            padding-top: 1.5rem;
+        }
+        .hero-badge-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .hero-badge-item svg {
+            color: var(--primary);
+        }
+
+        /* Ecosystem Visualization */
+        .ecosystem-wrapper {
+            position: relative;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+            overflow: hidden;
+        }
+        .ecosystem-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .eco-nodes-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .eco-node {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            padding: 1rem;
+            border-radius: var(--radius);
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: var(--transition);
+            cursor: default;
+        }
+        .eco-node:hover {
+            border-color: var(--primary);
+            background: var(--surface-3);
+            transform: translateY(-2px);
+        }
+        .eco-node span {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--primary);
+            background: var(--primary-glow);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+        }
+        .eco-pipeline {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+        }
+        .eco-pipeline-title {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-bottom: 1rem;
+        }
+        .eco-flow-bar {
+            height: 4px;
+            width: 100%;
+            background: var(--surface-3);
+            border-radius: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+        .eco-flow-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 75%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 2px;
+            animation: flow-shimmer 2.5s infinite linear;
+        }
+        @keyframes flow-shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(200%); }
+        }
+        .eco-stats-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+        }
+        .eco-stats-row .val {
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        /* Ticker Bar */
+        .live-ticker {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 0.85rem 0;
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+        }
+        .ticker-track {
+            display: inline-block;
+            animation: ticker 30s linear infinite;
+        }
+        .ticker-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-right: 3rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+        .ticker-item strong {
+            color: var(--text);
+        }
+        .ticker-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--primary);
+            border-radius: 50%;
+        }
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Section Headings */
+        .section-header {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 4rem;
+        }
+        .section-header h2 {
+            font-family: var(--font-display);
+            font-size: clamp(2.25rem, 4vw, 3.5rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            line-height: 1.1;
+        }
+        .section-header p {
+            color: var(--muted);
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        /* Marketplace Section */
+        .marketplace-section {
+            padding: 120px 0;
+        }
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+        .category-filters {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 0.6rem 1.25rem;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--surface-3);
+            color: var(--text);
+            border-color: var(--muted-dark);
+        }
+        .search-sort-wrapper {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        .search-box {
+            position: relative;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            padding: 0 1rem;
+            transition: var(--transition);
+        }
+        .search-box:focus-within {
+            border-color: var(--primary);
+        }
+        .search-box input {
+            background: none;
+            border: none;
+            color: var(--text);
+            padding: 0.6rem 0.5rem;
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            outline: none;
+            width: 200px;
+        }
+        .search-box svg {
+            color: var(--muted);
+        }
+        .sort-select {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.65rem 1rem;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        .product-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            transition: var(--transition);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .product-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--border-highlight);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        .product-preview-box {
+            height: 180px;
+            background: var(--surface-2);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-bottom: 1px solid var(--border);
+        }
+        .product-preview-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+        .product-card:hover .product-preview-box img {
+            transform: scale(1.05);
+        }
+        .product-category-tag {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: rgba(9, 9, 11, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border);
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--primary);
+            text-transform: uppercase;
+        }
+        .product-content {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            justify-content: space-between;
+        }
+        .creator-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .creator-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--surface-3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .creator-meta h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .verified-badge {
+            color: var(--primary);
+            display: inline-flex;
+        }
+        .creator-meta span {
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+        .product-title {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            line-height: 1.3;
+            color: var(--text);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .product-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+            margin-top: 1rem;
+        }
+        .product-price {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .product-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--warning);
+        }
+
+        /* Zero Fees Section */
+        .fees-section {
+            padding: 120px 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        .fees-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+        @media(max-width: 900px) {
+            .fees-grid { grid-template-columns: 1fr; gap: 3rem; }
+        }
+        .fees-content h2 {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 3.5vw, 3rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.03em;
+        }
+        .fees-content p {
+            color: var(--muted);
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+        .comparison-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .comparison-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem;
+        }
+        .comparison-card.zerocap {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.05), transparent);
+            box-shadow: 0 0 30px var(--primary-glow);
+        }
+        .comparison-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .comparison-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .comparison-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+        .comparison-item span {
+            font-family: var(--font-mono);
+            font-weight: 600;
+            color: var(--text);
+        }
+        .comparison-item.free span {
+            color: var(--primary);
+        }
+
+        /* How It Works */
+        .how-section {
+            padding: 140px 0;
+        }
+        .timeline {
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 31px;
+            height: 100%;
+            width: 2px;
+            background: var(--border);
+        }
+        @media(max-width: 768px) {
+            .timeline::before { left: 23px; }
+        }
+        .timeline-item {
+            position: relative;
+            padding-left: 80px;
+            margin-bottom: 4rem;
+        }
+        @media(max-width: 768px) {
+            .timeline-item { padding-left: 60px; }
+        }
+        .timeline-number {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 64px;
+            height: 64px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--primary);
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            transition: var(--transition);
+        }
+        .timeline-item:hover .timeline-number {
+            border-color: var(--primary);
+            background: var(--primary-glow);
+            transform: scale(1.05);
+        }
+        @media(max-width: 768px) {
+            .timeline-number { width: 48px; height: 48px; font-size: 0.85rem; }
+        }
+        .timeline-content {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            transition: var(--transition);
+        }
+        .timeline-content:hover {
+            border-color: var(--border-highlight);
+            transform: translateY(-4px);
+        }
+        .timeline-content h3 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+        }
+        .timeline-content p {
+            color: var(--muted);
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        /* Proof of Skill Section */
+        .proof-section {
+            padding: 120px 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        .proof-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+        @media(max-width: 900px) {
+            .proof-grid { grid-template-columns: 1fr; gap: 3rem; }
+        }
+        .profile-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+        }
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .profile-avatar-lg {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--surface-3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.5rem;
+            border: 2px solid var(--primary);
+        }
+        .profile-info h3 {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .profile-info span {
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+        .skill-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+        .skill-bar-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .skill-bar-info {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+        }
+        .skill-bar-info span:last-child {
+            color: var(--primary);
+            font-weight: 700;
+        }
+        .skill-track {
+            height: 8px;
+            background: var(--surface-2);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .skill-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 4px;
+            width: 0;
+            transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* IP Protection Section */
+        .protection-section {
+            padding: 140px 0;
+        }
+        .protection-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .prot-step {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: var(--transition);
+        }
+        .prot-step:hover {
+            border-color: var(--accent);
+            background: var(--surface-2);
+        }
+        .prot-step-info h4 {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        .prot-step-info p {
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+        .prot-badge {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            padding: 0.35rem 0.85rem;
+            background: var(--accent-glow);
+            color: var(--accent);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            border-radius: 50px;
+        }
+
+        /* Dashboard Preview Section */
+        .dashboard-section {
+            padding: 140px 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        .dashboard-preview-window {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+        }
+        .dashboard-topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .window-dots {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .window-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--border);
+        }
+        .window-dot:nth-child(1) { background: #ef4444; }
+        .window-dot:nth-child(2) { background: #f59e0b; }
+        .window-dot:nth-child(3) { background: #22c55e; }
+        .dashboard-body {
+            padding: 2.5rem;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+        @media(max-width: 900px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media(max-width: 500px) {
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+        }
+        .stat-card h5 {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+        .stat-card .value {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+        .stat-card .change {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--primary);
+            margin-top: 0.5rem;
+            display: block;
+        }
+
+        /* Final CTA */
+        .cta-section {
+            padding: 160px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .cta-content {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+        .cta-content h2 {
+            font-family: var(--font-display);
+            font-size: clamp(3rem, 6vw, 5rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            line-height: 0.95;
+            letter-spacing: -0.04em;
+            margin-bottom: 1.5rem;
+        }
+        .cta-content p {
+            color: var(--muted);
+            font-size: 1.2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 80px 0 40px;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 4rem;
+        }
+        @media(max-width: 1024px) {
+            .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+        }
+        @media(max-width: 600px) {
+            .footer-grid { grid-template-columns: 1fr; }
+        }
+        .footer-col h5 {
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1.25rem;
+            color: var(--text);
+        }
+        .footer-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .footer-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+        .footer-links a:hover {
+            color: var(--text);
+        }
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border);
+            padding-top: 2rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--muted);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        /* Modals & Drawers */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 1.5rem;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-container {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 650px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.95);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 50px 100px rgba(0,0,0,0.7);
+        }
+        .modal-overlay.active .modal-container {
+            transform: scale(1);
+        }
+        .modal-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-title {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        .modal-close {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .modal-close:hover {
+            background: var(--surface-3);
+            border-color: var(--muted);
+        }
+        .modal-body {
+            padding: 2rem;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            pointer-events: none;
+        }
+        .toast {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            pointer-events: auto;
+            animation: toast-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes toast-in {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor -->
+    <div class="custom-cursor cursor-dot" id="cursorDot"></div>
+    <div class="custom-cursor cursor-ring" id="cursorRing"></div>
+
+    <!-- Navigation Bar -->
+    <header id="header">
+        <div class="container nav-container">
+            <a href="#" class="logo">
+                <div class="logo-mark">0</div>
+                <div class="logo-text-wrapper">
+                    <span class="logo-main-text">ZERO CAP</span>
+                    <span class="logo-sub-text">P2P ECONOMY</span>
+                </div>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#marketplace" class="nav-link">Marketplace</a></li>
+                <li><a href="#fees" class="nav-link">Zero Fees</a></li>
+                <li><a href="#howitworks" class="nav-link">How It Works</a></li>
+                <li><a href="#proof" class="nav-link">Proof of Skill</a></li>
+                <li><a href="#protection" class="nav-link">IP Protection</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="btn btn-outline" id="signInBtn">Sign In</button>
+                <button class="btn btn-accent" id="startSellingBtn">START SELLING</button>
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Drawer & Overlay -->
+    <div class="overlay" id="overlay"></div>
+    <div class="mobile-drawer" id="mobileDrawer">
+        <div class="mobile-drawer-header">
+            <a href="#" class="logo">
+                <div class="logo-mark">0</div>
+                <div class="logo-text-wrapper">
+                    <span class="logo-main-text">ZERO CAP</span>
+                    <span class="logo-sub-text">P2P ECONOMY</span>
+                </div>
+            </a>
+            <button class="modal-close" id="mobileCloseBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <ul class="mobile-nav-links">
+            <li><a href="#marketplace" class="mobile-nav-link">Marketplace</a></li>
+            <li><a href="#fees" class="mobile-nav-link">Zero Fees</a></li>
+            <li><a href="#howitworks" class="mobile-nav-link">How It Works</a></li>
+            <li><a href="#proof" class="mobile-nav-link">Proof of Skill</a></li>
+            <li><a href="#protection" class="mobile-nav-link">IP Protection</a></li>
+        </ul>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <button class="btn btn-outline" style="width: 100%;" id="mobileSignIn">Sign In</button>
+            <button class="btn btn-accent" style="width: 100%;" id="mobileStartSelling">START SELLING FREE</button>
+        </div>
+    </div>
+
+    <!-- Live Activity Ticker -->
+    <div class="live-ticker">
+        <div class="ticker-track">
+            <div class="ticker-item"><div class="ticker-dot"></div><strong>Ananya (IIT D)</strong> just sold "DSA Masterclass Notes" for <strong>₹499</strong></div>
+            <div class="ticker-item"><div class="ticker-dot"></div><strong>Rahul (BITS)</strong> booked "React Dashboard UI Service" for <strong>₹999</strong></div>
+            <div class="ticker-item"><div class="ticker-dot"></div><strong>Meera (NIFT)</strong> listed "UI/UX Figma System"</div>
+            <div class="ticker-item"><div class="ticker-dot"></div><strong>Arjun (VIT)</strong> completed "Python Automation Script" for <strong>₹799</strong></div>
+            <!-- Duplicate for infinite seamless scroll -->
+            <div class="ticker-item"><div class="ticker-dot"></div><strong>Ananya (IIT D)</strong> just sold "DSA Masterclass Notes" for <strong>₹499</strong></div>
+            <div class="ticker-item"><div class="ticker-dot"></div><strong>Rahul (BITS)</strong> booked "React Dashboard UI Service" for <strong>₹999</strong></div>
+            <div class="ticker-item"><div class="ticker-dot"></div><strong>Meera (NIFT)</strong> listed "UI/UX Figma System"</div>
+            <div class="ticker-item"><div class="ticker-dot"></div><strong>Arjun (VIT)</strong> completed "Python Automation Script" for <strong>₹799</strong></div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-grid">
+                <div class="hero-content">
+                    <div class="tag" style="margin-bottom: 1.5rem;">
+                        <div class="tag-dot"></div>
+                        Zero-Capital Student Economy
+                    </div>
+                    <h1>You don't need capital.<br>You need <span class="highlight" id="heroHighlight">value</span>.</h1>
+                    <p>Turn your notes, code, designs, skills, projects and ideas into instant income — without paying a single rupee upfront in listing or storefront fees.</p>
+                    <div class="hero-cta-group">
+                        <button class="btn btn-primary" id="heroStartBtn">START SELLING FREE →</button>
+                        <a href="#marketplace" class="btn btn-outline">EXPLORE THE MARKETPLACE</a>
+                    </div>
+                    <div class="hero-badges">
+                        <div class="hero-badge-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                            ₹0 listing fee
+                        </div>
+                        <div class="hero-badge-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                            Student-friendly
+                        </div>
+                        <div class="hero-badge-item">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+                            Secure escrow
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hero Interactive Ecosystem Visualization -->
+                <div class="ecosystem-wrapper">
+                    <div class="ecosystem-header">
+                        <span>Live Ecosystem Flow</span>
+                        <span>Active Nodes: 7</span>
+                    </div>
+                    <div class="eco-nodes-grid">
+                        <div class="eco-node">NOTES <span>PDF</span></div>
+                        <div class="eco-node">CODE <span>GIT</span></div>
+                        <div class="eco-node">DESIGN <span>FIGMA</span></div>
+                        <div class="eco-node">SERVICES <span>GIG</span></div>
+                        <div class="eco-node">PROJECTS <span>MVP</span></div>
+                        <div class="eco-node">IDEAS <span>IP</span></div>
+                    </div>
+                    <div class="eco-pipeline">
+                        <div class="eco-pipeline-title">ZERO CAP PIPELINE • INSTANT SETTLEMENT</div>
+                        <div class="eco-flow-bar">
+                            <div class="eco-flow-progress"></div>
+                        </div>
+                        <div class="eco-stats-row">
+                            <span>Throughput: <span class="val">99.8%</span></span>
+                            <span>Platform Cut: <span class="val">₹0.00</span></span>
+                            <span>Seller Payout: <span class="val">100%</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marketplace Section -->
+    <section class="marketplace-section" id="marketplace">
+        <div class="container">
+            <div class="section-header">
+                <div class="tag" style="margin-bottom: 1rem;">Live Marketplace</div>
+                <h2>What's worth something to someone?</h2>
+                <p>Discover high-utility assets and peer services crafted by verified student creators across campuses.</p>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <div class="category-filters">
+                    <button class="filter-btn active" data-category="all">All Assets</button>
+                    <button class="filter-btn" data-category="notes">Notes</button>
+                    <button class="filter-btn" data-category="code">Code</button>
+                    <button class="filter-btn" data-category="design">Design</button>
+                    <button class="filter-btn" data-category="services">Services</button>
+                    <button class="filter-btn" data-category="ideas">Ideas</button>
+                </div>
+                <div class="search-sort-wrapper">
+                    <div class="search-box">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                        <input type="text" id="searchInput" placeholder="Search skills, notes...">
+                    </div>
+                    <select class="sort-select" id="sortSelect">
+                        <option value="popular">Most Popular</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="rating">Top Rated</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="products-grid" id="productsGrid">
+                <!-- Dynamic Items Injected by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Zero Fees Section -->
+    <section class="fees-section" id="fees">
+        <div class="container">
+            <div class="fees-grid">
+                <div class="fees-content">
+                    <div class="tag" style="margin-bottom: 1rem;">Economic Model</div>
+                    <h2>Your first sale shouldn't cost you money.</h2>
+                    <p>Traditional platforms charge upfront listing fees, monthly subscription store costs, and heavy cuts before you even make a single sale. Zero Cap flips the economic model completely.</p>
+                    <div class="hero-cta-group">
+                        <button class="btn btn-accent" id="feesStartBtn">START SELLING FREE</button>
+                    </div>
+                </div>
+                <div class="comparison-cards">
+                    <div class="comparison-card">
+                        <div class="comparison-header">
+                            <span>Traditional Marketplaces</span>
+                            <span style="color: var(--danger);">High Burden</span>
+                        </div>
+                        <ul class="comparison-list">
+                            <li class="comparison-item">Listing Fee <span>₹150 - ₹500 / item</span></li>
+                            <li class="comparison-item">Monthly Storefront Rent <span>₹1,200 / mo</span></li>
+                            <li class="comparison-item">Upfront Setup Cost <span>Required</span></li>
+                            <li class="comparison-item">Platform Commission <span>15% - 30%</span></li>
+                        </ul>
+                    </div>
+                    <div class="comparison-card zerocap">
+                        <div class="comparison-header">
+                            <span>ZERO CAP P2P</span>
+                            <span style="color: var(--primary);">₹0 Upfront</span>
+                        </div>
+                        <ul class="comparison-list">
+                            <li class="comparison-item free">Listing Fee <span>₹0</span></li>
+                            <li class="comparison-item free">Storefront Cost <span>₹0</span></li>
+                            <li class="comparison-item free">Upfront Setup Cost <span>₹0</span></li>
+                            <li class="comparison-item">Platform Model <span>Only earns on success</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-section" id="howitworks">
+        <div class="container">
+            <div class="section-header">
+                <div class="tag" style="margin-bottom: 1rem;">Simple Journey</div>
+                <h2>From Skill to Earnings in 5 Steps</h2>
+                <p>Designed for velocity. Zero friction between what you know and who needs it.</p>
+            </div>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-number">01</div>
+                    <div class="timeline-content">
+                        <h3>Create</h3>
+                        <p>Package your class notes, custom code repositories, UI kits, design systems, or creative services into digital deliverables.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-number">02</div>
+                    <div class="timeline-content">
+                        <h3>List</h3>
+                        <p>Publish directly to the Zero Cap marketplace in under 60 seconds with zero upfront fees or complicated contracts.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-number">03</div>
+                    <div class="timeline-content">
+                        <h3>Get Discovered</h3>
+                        <p>Our intelligent peer discovery engine matches your skill assets with fellow students and verified campus buyers.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-number">04</div>
+                    <div class="timeline-content">
+                        <h3>Transact</h3>
+                        <p>Secure escrow ensures funds are verified before deliverables or secure access keys are unlocked.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-number">05</div>
+                    <div class="timeline-content">
+                        <h3>Earn</h3>
+                        <p>Instant direct payouts to your bank account or UPI with building creator reputation milestones.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Proof of Skill Section -->
+    <section class="proof-section" id="proof">
+        <div class="container">
+            <div class="proof-grid">
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <div class="profile-avatar-lg">AS</div>
+                        <div class="profile-info">
+                            <h3>Arjun Sharma <span class="verified-badge">✓</span></h3>
+                            <span>IIT Delhi • Computer Science • 47 Sales</span>
+                        </div>
+                    </div>
+                    <div class="skill-bars">
+                        <div class="skill-bar-item">
+                            <div class="skill-bar-info">
+                                <span>SKILL PRECISION</span>
+                                <span>94%</span>
+                            </div>
+                            <div class="skill-track"><div class="skill-fill" data-width="94%"></div></div>
+                        </div>
+                        <div class="skill-bar-item">
+                            <div class="skill-bar-info">
+                                <span>PEER TRUST</span>
+                                <span>91%</span>
+                            </div>
+                            <div class="skill-track"><div class="skill-fill" data-width="91%"></div></div>
+                        </div>
+                        <div class="skill-bar-item">
+                            <div class="skill-bar-info">
+                                <span>ON-TIME DELIVERY</span>
+                                <span>96%</span>
+                            </div>
+                            <div class="skill-track"><div class="skill-fill" data-width="96%"></div></div>
+                        </div>
+                        <div class="skill-bar-item">
+                            <div class="skill-bar-info">
+                                <span>BUYER SATISFACTION</span>
+                                <span>98%</span>
+                            </div>
+                            <div class="skill-track"><div class="skill-fill" data-width="98%"></div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="fees-content">
+                    <div class="tag" style="margin-bottom: 1rem;">Proof-of-Skill</div>
+                    <h2>Reputation built on verifiable student output.</h2>
+                    <p>No fake resumes or anonymous reviews. Every rating, review, and milestone on Zero Cap is tied to actual completed transactions between verified student peers.</p>
+                    <div class="hero-cta-group" style="margin-top: 2rem;">
+                        <button class="btn btn-primary" id="proofViewProfile">VIEW SAMPLE PROFILE</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- IP Protection Section -->
+    <section class="protection-section" id="protection">
+        <div class="container">
+            <div class="section-header">
+                <div class="tag" style="margin-bottom: 1rem;">Secure IP Workflow</div>
+                <h2>Your idea is valuable before it is public.</h2>
+                <p>Protect unreleased project concepts and early-stage startup intellectual property with encrypted escrowed access workflows.</p>
+            </div>
+            <div class="protection-flow">
+                <div class="prot-step">
+                    <div class="prot-step-info">
+                        <h4>01. Idea Submission</h4>
+                        <p>Upload your conceptual architecture or project framework securely.</p>
+                    </div>
+                    <div class="prot-badge">Encrypted</div>
+                </div>
+                <div class="prot-step">
+                    <div class="prot-step-info">
+                        <h4>02. Redacted Preview</h4>
+                        <p>Public viewers see verified metadata while core IP remains blurred.</p>
+                    </div>
+                    <div class="prot-badge">Redacted</div>
+                </div>
+                <div class="prot-step">
+                    <div class="prot-step-info">
+                        <h4>03. Protected Agreement</h4>
+                        <p>Interested buyers execute automated micro-NDA and escrow deposit.</p>
+                    </div>
+                    <div class="prot-badge">Escrowed</div>
+                </div>
+                <div class="prot-step">
+                    <div class="prot-step-info">
+                        <h4>04. Full Unlock & Transfer</h4>
+                        <p>Funds release and full project source code or documentation unlocks.</p>
+                    </div>
+                    <div class="prot-badge">Completed</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Preview Section -->
+    <section class="dashboard-section">
+        <div class="container">
+            <div class="section-header">
+                <div class="tag" style="margin-bottom: 1rem;">Creator OS</div>
+                <h2>Real-time earnings & order command center</h2>
+                <p>Track your student enterprise performance with professional fintech clarity.</p>
+            </div>
+            <div class="dashboard-preview-window">
+                <div class="dashboard-topbar">
+                    <div class="window-dots">
+                        <div class="window-dot"></div>
+                        <div class="window-dot"></div>
+                        <div class="window-dot"></div>
+                    </div>
+                    <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted);">zerocap.OS v2.4 — Live Dashboard</div>
+                    <div style="width: 40px;"></div>
+                </div>
+                <div class="dashboard-body">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h5>Total Earnings</h5>
+                            <div class="value">₹24,680</div>
+                            <span class="change">+28% this week</span>
+                        </div>
+                        <div class="stat-card">
+                            <h5>Completed Orders</h5>
+                            <div class="value">127</div>
+                            <span class="change">100% success rate</span>
+                        </div>
+                        <div class="stat-card">
+                            <h5>Creator Rating</h5>
+                            <div class="value">4.9</div>
+                            <span class="change">Based on 94 reviews</span>
+                        </div>
+                        <div class="stat-card">
+                            <h5>Conversion Rate</h5>
+                            <div class="value">8.7%</div>
+                            <span class="change">Above campus average</span>
+                        </div>
+                    </div>
+                    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;">
+                        <div>
+                            <h4 style="font-family: var(--font-display); font-size: 1.1rem; margin-bottom: 0.25rem;">AI Moderation Status</h4>
+                            <p style="color: var(--muted); font-size: 0.85rem;">All uploaded assets pass automated quality & plagiarism checks instantly.</p>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--primary);">98.4% Confidence Score</span>
+                            <div class="tag" style="background: var(--primary-glow); color: var(--primary); border-color: rgba(34,197,94,0.3);">APPROVED</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-content">
+                <h2>Start with zero.<br>Build something valuable.</h2>
+                <p>Your first marketplace shouldn't require your first investment. Join hundreds of students turning skills into capital today.</p>
+                <div class="hero-cta-group justify-center">
+                    <button class="btn btn-accent" id="finalStartBtn" style="padding: 1rem 2.5rem; font-size: 1.05rem;">START SELLING FREE</button>
+                    <a href="#marketplace" class="btn btn-outline" style="padding: 1rem 2.5rem; font-size: 1.05rem;">EXPLORE MARKETPLACE</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <a href="#" class="logo" style="margin-bottom: 1rem;">
+                        <div class="logo-mark">0</div>
+                        <div class="logo-text-wrapper">
+                            <span class="logo-main-text">ZERO CAP</span>
+                            <span class="logo-sub-text">P2P ECONOMY</span>
+                        </div>
+                    </a>
+                    <p style="color: var(--muted); font-size: 0.9rem; line-height: 1.6; max-width: 300px; margin-bottom: 1.5rem;">
+                        Zero-capital peer-to-peer student economy empowering the next generation of campus builders and creators.
+                    </p>
+                </div>
+                <div class="footer-col">
+                    <h5>Marketplace</h5>
+                    <ul class="footer-links">
+                        <li><a href="#marketplace">Notes & Study Guides</a></li>
+                        <li><a href="#marketplace">Code Repos</a></li>
+                        <li><a href="#marketplace">Design Systems</a></li>
+                        <li><a href="#marketplace">Student Services</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Creators</h5>
+                    <ul class="footer-links">
+                        <li><a href="#" id="footerStartSelling">Start Selling</a></li>
+                        <li><a href="#proof">Proof of Skill</a></li>
+                        <li><a href="#protection">IP Protection</a></li>
+                        <li><a href="#fees">Fee Structure</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Trust & Safety</h5>
+                    <ul class="footer-links">
+                        <li><a href="#">Escrow Guarantee</a></li>
+                        <li><a href="#">AI Moderation</a></li>
+                        <li><a href="#">Buyer Protection</a></li>
+                        <li><a href="#">Community Guidelines</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h5>Company</h5>
+                    <ul class="footer-links">
+                        <li><a href="#">About Zero Cap</a></li>
+                        <li><a href="#">Campus Ambassadorships</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2026 Zero Cap Technologies Inc. Built for students.</span>
+                <span>Zero capital. Real skills. Real opportunity.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Product Detail / Checkout Modal -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">Product Details</div>
+                <button class="modal-close" id="modalClose">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Dynamic Content -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Onboarding / Start Selling Modal -->
+    <div class="modal-overlay" id="onboardingModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-title">Zero Cap Creator Onboarding</div>
+                <button class="modal-close" id="onboardingClose">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="modal-body" id="onboardingBody">
+                <!-- Dynamic Onboarding Steps -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Custom Cursor Movement
+        const cursorDot = document.getElementById('cursorDot');
+        const cursorRing = document.getElementById('cursorRing');
+        let mouseX = 0, mouseY = 0;
+        let ringX = 0, ringY = 0;
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            cursorDot.style.transform = `translate(${mouseX}px, ${mouseY}px) translate(-50%, -50%)`;
+        });
+
+        function renderCursor() {
+            ringX += (mouseX - ringX) * 0.15;
+            ringY += (mouseY - ringY) * 0.15;
+            cursorRing.style.transform = `translate(${ringX}px, ${ringY}px) translate(-50%, -50%)`;
+            requestAnimationFrame(renderCursor);
+        }
+        requestAnimationFrame(renderCursor);
+
+        // Hover Effect on Interactive Elements
+        document.querySelectorAll('button, a, .product-card, .eco-node').forEach(el => {
+            el.addEventListener('mouseenter', () => cursorRing.classList.add('hovered'));
+            el.addEventListener('mouseleave', () => cursorRing.classList.remove('hovered'));
+        });
+
+        // Navbar Scroll Effect
+        const header = document.getElementById('header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 40) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile Menu Drawer Toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileDrawer = document.getElementById('mobileDrawer');
+        const overlay = document.getElementById('overlay');
+        const mobileCloseBtn = document.getElementById('mobileCloseBtn');
+
+        function toggleMobileMenu() {
+            mobileDrawer.classList.toggle('open');
+            overlay.classList.toggle('active');
+        }
+
+        mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+        mobileCloseBtn.addEventListener('click', toggleMobileMenu);
+        overlay.addEventListener('click', toggleMobileMenu);
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', toggleMobileMenu);
+        });
+
+        // Mock Marketplace Database
+        const productsData = [
+            {
+                id: 1,
+                title: "Advanced DSA Masterclass & Interview Notes",
+                category: "notes",
+                creator: "Ananya Sharma",
+                university: "IIT Delhi",
+                avatar: "AS",
+                verified: true,
+                rating: 4.9,
+                reviews: 42,
+                price: 499,
+                sales: 128,
+                image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&auto=format&fit=crop&q=60",
+                description: "Comprehensive handwritten and digital notes covering graph algorithms, dynamic programming, and system design patterns used to crack tier-1 tech interviews."
+            },
+            {
+                id: 2,
+                title: "Full-Stack React & Next.js SaaS Dashboard Starter",
+                category: "code",
+                creator: "Rahul Verma",
+                university: "BITS Pilani",
+                avatar: "RV",
+                verified: true,
+                rating: 5.0,
+                reviews: 38,
+                price: 999,
+                sales: 84,
+                image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&auto=format&fit=crop&q=60",
+                description: "Production-ready boilerplate featuring authentication, database schema, Tailwind CSS styling, and stripe webhook integration built between classes."
+            },
+            {
+                id: 3,
+                title: "Minimalist Figma UI Kit & Design System",
+                category: "design",
+                creator: "Meera Nair",
+                university: "NIFT Delhi",
+                avatar: "MN",
+                verified: true,
+                rating: 4.8,
+                reviews: 29,
+                price: 299,
+                sales: 62,
+                image: "https://images.unsplash.com/photo-1581291518633-83b4ebd1d83e?w=600&auto=format&fit=crop&q=60",
+                description: "A complete design token and component library created for student startup founders and freelance designers. Fully responsive with auto-layout."
+            },
+            {
+                id: 4,
+                title: "Python Automation Scripts for Web Scraping & Data",
+                category: "services",
+                creator: "Arjun Patel",
+                university: "VIT Vellore",
+                avatar: "AP",
+                verified: true,
+                rating: 4.9,
+                reviews: 51,
+                price: 799,
+                sales: 110,
+                image: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=60",
+                description: "Custom Python automation service. I will build robust BeautifulSoup/Selenium scrapers or data cleaning pipelines tailored to your research needs."
+            },
+            {
+                id: 5,
+                title: "Decentralized Campus P2P Protocol Blueprint",
+                category: "ideas",
+                creator: "Kabir Mehta",
+                university: "IIT Bombay",
+                avatar: "KM",
+                verified: true,
+                rating: 4.7,
+                reviews: 19,
+                price: 1499,
+                sales: 24,
+                image: "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=600&auto=format&fit=crop&q=60",
+                description: "Complete intellectual property blueprint and whitepaper framework for localized student exchange networks with escrow safeguards."
+            },
+            {
+                id: 6,
+                title: "UI/UX Website Redesign & Figma Wireframes",
+                category: "services",
+                creator: "Neha Sen",
+                university: "Srishti Institute",
+                avatar: "NS",
+                verified: true,
+                rating: 5.0,
+                reviews: 27,
+                price: 699,
+                sales: 45,
+                image: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=600&auto=format&fit=crop&q=60",
+                description: "Professional landing page audit and complete Figma wireframe redesign delivered within 48 hours for student hackathon projects."
+            }
+        ];
+
+        const productsGrid = document.getElementById('productsGrid');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const searchInput = document.getElementById('searchInput');
+        const sortSelect = document.getElementById('sortSelect');
+
+        function renderProducts(items) {
+            productsGrid.innerHTML = '';
+            if (items.length === 0) {
+                productsGrid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 4rem; color: var(--muted); font-family: var(--font-mono);">No matching skills or assets found in the student economy.</div>`;
+                return;
+            }
+            items.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-preview-box">
+                        <img src="${product.image}" alt="${product.title}">
+                        <div class="product-category-tag">${product.category.toUpperCase()}</div>
+                    </div>
+                    <div class="product-content">
+                        <div>
+                            <div class="creator-info">
+                                <div class="creator-avatar">${product.avatar}</div>
+                                <div class="creator-meta">
+                                    <h4>${product.creator} <span class="verified-badge">✓</span></h4>
+                                    <span>${product.university}</span>
+                                </div>
+                            </div>
+                            <h3 class="product-title">${product.title}</h3>
+                        </div>
+                        <div class="product-footer">
+                            <div class="product-price">₹${product.price}</div>
+                            <div class="product-rating">★ ${product.rating} (${product.reviews})</div>
+                        </div>
+                    </div>
+                `;
+                card.addEventListener('click', () => openProductModal(product));
+                productsGrid.appendChild(card);
+            });
+        }
+
+        // Initial Render
+        renderProducts(productsData);
+
+        // Filter Functionality
+        let currentCategory = 'all';
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentCategory = btn.getAttribute('data-category');
+                filterAndSortProducts();
+            });
+        });
+
+        searchInput.addEventListener('input', filterAndSortProducts);
+        sortSelect.addEventListener('change', filterAndSortProducts);
+
+        function filterAndSortProducts() {
+            let filtered = productsData.filter(item => {
+                const matchesCat = currentCategory === 'all' || item.category === currentCategory;
+                const matchesSearch = item.title.toLowerCase().includes(searchInput.value.toLowerCase()) || 
+                                      item.creator.toLowerCase().includes(searchInput.value.toLowerCase()) ||
+                                      item.university.toLowerCase().includes(searchInput.value.toLowerCase());
+                return matchesCat && matchesSearch;
+            });
+
+            const sortVal = sortSelect.value;
+            if (sortVal === 'price-low') filtered.sort((a,b) => a.price - b.price);
+            if (sortVal === 'price-high') filtered.sort((a,b) => b.price - a.price);
+            if (sortVal === 'rating') filtered.sort((a,b) => b.rating - a.rating);
+            if (sortVal === 'popular') filtered.sort((a,b) => b.sales - a.sales);
+
+            renderProducts(filtered);
+        }
+
+        // Modal Elements
+        const productModal = document.getElementById('productModal');
+        const modalClose = document.getElementById('modalClose');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalBody = document.getElementById('modalBody');
+
+        function openProductModal(product) {
+            modalTitle.textContent = product.title;
+            modalBody.innerHTML = `
+                <div style="display: flex; gap: 1.5rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 240px; height: 200px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border);">
+                        <img src="${product.image}" alt="${product.title}" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div style="flex: 1; min-width: 240px; display: flex; flex-direction: column; justify-content: space-between;">
+                        <div>
+                            <div class="creator-info" style="margin-bottom: 0.75rem;">
+                                <div class="creator-avatar">${product.avatar}</div>
+                                <div class="creator-meta">
+                                    <h4>${product.creator} <span class="verified-badge">✓</span></h4>
+                                    <span>${product.university} • ${product.sales} sales completed</span>
+                                </div>
+                            </div>
+                            <p style="color: var(--muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1rem;">${product.description}</p>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 1rem;">
+                            <div>
+                                <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); display: block;">SECURE PRICE</span>
+                                <span style="font-family: var(--font-display); font-size: 1.5rem; font-weight: 800;">₹${product.price}</span>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--primary); display: block;">₹0 PLATFORM FEE</span>
+                                <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted);">Instant Escrow Unlock</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.5rem; font-family: var(--font-mono); font-size: 0.8rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                    <div style="display: flex; justify-content: space-between;"><span>Buyer Protection:</span> <strong style="color: var(--text);">Verified Escrow Hold</strong></div>
+                    <div style="display: flex; justify-content: space-between;"><span>Delivery Speed:</span> <strong style="color: var(--primary);">Instant Download / Direct Access</strong></div>
+                    <div style="display: flex; justify-content: space-between;"><span>License Type:</span> <strong style="color: var(--text);">Student Peer Educational & Commercial</strong></div>
+                </div>
+                <button class="btn btn-accent" style="width: 100%; padding: 1rem;" id="checkoutBtn">PROCEED TO DEMO CHECKOUT →</button>
+            `;
+            productModal.classList.add('active');
+            
+            document.getElementById('checkoutBtn').addEventListener('click', () => {
+                simulateCheckout(product);
+            });
+        }
+
+        modalClose.addEventListener('click', () => productModal.classList.remove('active'));
+        productModal.addEventListener('click', (e) => {
+            if (e.target === productModal) productModal.classList.remove('active');
+        });
+
+        // Demo Checkout Simulation
+        function simulateCheckout(product) {
+            modalBody.innerHTML = `
+                <div style="text-align: center; padding: 2rem 0;">
+                    <div class="tag-dot" style="width: 12px; height: 12px; margin: 0 auto 1.5rem;"></div>
+                    <h3 style="font-family: var(--font-display); font-size: 1.5rem; margin-bottom: 0.5rem;">Secure Demo Checkout</h3>
+                    <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem;">Processing encrypted transaction through Zero Cap Escrow Engine.</p>
+                    
+                    <div style="background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; text-align: left; margin-bottom: 2rem; font-family: var(--font-mono); font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div style="display: flex; justify-content: space-between;"><span>Item:</span> <span style="color: var(--text);">${product.title}</span></div>
+                        <div style="display: flex; justify-content: space-between;"><span>Creator:</span> <span style="color: var(--text);">${product.creator} (${product.university})</span></div>
+                        <div style="display: flex; justify-content: space-between;"><span>Platform Fee:</span> <span style="color: var(--primary);">₹0.00</span></div>
+                        <div style="border-top: 1px solid var(--border); padding-top: 0.75rem; display: flex; justify-content: space-between; font-weight: 700;"><span>Total:</span> <span style="color: var(--text); font-size: 1.1rem;">₹${product.price}</span></div>
+                    </div>
+
+                    <button class="btn btn-primary" style="width: 100%; padding: 1rem;" id="payNowBtn">SIMULATE UPI / CARD PAYMENT</button>
+                </div>
+            `;
+
+            document.getElementById('payNowBtn').addEventListener('click', () => {
+                const btn = document.getElementById('payNowBtn');
+                btn.disabled = true;
+                btn.textContent = "VERIFYING ESCROW...";
+                
+                setTimeout(() => {
+                    btn.textContent = "PAYMENT VERIFIED ✓";
+                    btn.style.background = "var(--primary)";
+                    btn.style.color = "#000";
+                    
+                    setTimeout(() => {
+                        productModal.classList.remove('active');
+                        showToast(`Successfully purchased "${product.title}"! Download link sent.`);
+                    }, 1000);
+                }, 1200);
+            });
+        }
+
+        // Onboarding Modal (Start Selling Flow)
+        const onboardingModal = document.getElementById('onboardingModal');
+        const onboardingClose = document.getElementById('onboardingClose');
+        const onboardingBody = document.getElementById('onboardingBody');
+
+        function openOnboarding() {
+            onboardingBody.innerHTML = `
+                <div style="text-align: center; padding: 1rem 0 2rem;">
+                    <div class="tag" style="margin-bottom: 1rem;">Creator Onboarding</div>
+                    <h3 style="font-family: var(--font-display); font-size: 1.75rem; margin-bottom: 0.5rem;">Launch Your Student Enterprise</h3>
+                    <p style="color: var(--muted); font-size: 0.95rem;">Set up your zero-fee storefront in 3 simple steps.</p>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 2rem;">
+                    <div style="background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem;">
+                        <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--primary); display: block; margin-bottom: 0.25rem;">STEP 01</span>
+                        <h4 style="font-family: var(--font-display); font-size: 1.1rem; margin-bottom: 0.5rem;">Verified Student Profile</h4>
+                        <input type="text" placeholder="Full Name (e.g. Priya Sharma)" style="width: 100%; background: var(--bg); border: 1px solid var(--border); padding: 0.75rem; border-radius: var(--radius-sm); color: var(--text); font-family: var(--font-body); font-size: 0.9rem; margin-bottom: 0.75rem; outline: none;">
+                        <input type="text" placeholder="University & Department (e.g. IIT Madras - CS)" style="width: 100%; background: var(--bg); border: 1px solid var(--border); padding: 0.75rem; border-radius: var(--radius-sm); color: var(--text); font-family: var(--font-body); font-size: 0.9rem; outline: none;">
+                    </div>
+                </div>
+                <button class="btn btn-accent" style="width: 100%; padding: 1rem;" id="onboardingNextBtn">CONTINUE TO ASSET UPLOAD →</button>
+            `;
+            onboardingModal.classList.add('active');
+
+            document.getElementById('onboardingNextBtn').addEventListener('click', () => {
+                onboardingBody.innerHTML = `
+                    <div style="text-align: center; padding: 1rem 0 2rem;">
+                        <div class="tag" style="margin-bottom: 1rem;">Creator Onboarding</div>
+                        <h3 style="font-family: var(--font-display); font-size: 1.75rem; margin-bottom: 0.5rem;">What are you listing?</h3>
+                        <p style="color: var(--muted); font-size: 0.95rem;">Zero listing fees. Keep 100% of your earnings.</p>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 2rem;">
+                        <div class="eco-node" style="padding: 1.25rem; cursor: pointer; border-color: var(--primary);">Notes & PDF <span>Free</span></div>
+                        <div class="eco-node" style="padding: 1.25rem; cursor: pointer;">Code / Git <span>Free</span></div>
+                        <div class="eco-node" style="padding: 1.25rem; cursor: pointer;">Design Kit <span>Free</span></div>
+                        <div class="eco-node" style="padding: 1.25rem; cursor: pointer;">Service Gig <span>Free</span></div>
+                    </div>
+                    <button class="btn btn-accent" style="width: 100%; padding: 1rem;" id="publishStoreBtn">PUBLISH TO MARKETPLACE</button>
+                `;
+
+                document.getElementById('publishStoreBtn').addEventListener('click', () => {
+                    onboardingModal.classList.remove('active');
+                    showToast("Storefront successfully published! Your skill is now live.");
+                });
+            });
+        }
+
+        document.getElementById('startSellingBtn').addEventListener('click', openOnboarding);
+        document.getElementById('heroStartBtn').addEventListener('click', openOnboarding);
+        document.getElementById('feesStartBtn').addEventListener('click', openOnboarding);
+        document.getElementById('finalStartBtn').addEventListener('click', openOnboarding);
+        document.getElementById('mobileStartSelling').addEventListener('click', openOnboarding);
+        document.getElementById('footerStartSelling').addEventListener('click', (e) => { e.preventDefault(); openOnboarding(); });
+
+        onboardingClose.addEventListener('click', () => onboardingModal.classList.remove('active'));
+        onboardingModal.addEventListener('click', (e) => {
+            if (e.target === onboardingModal) onboardingModal.classList.remove('active');
+        });
+
+        // Toast Helper
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Skill Bar Animation on Scroll
+        const observerOptions = { threshold: 0.3 };
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const fills = entry.target.querySelectorAll('.skill-fill');
+                    fills.forEach(fill => {
+                        const targetWidth = fill.getAttribute('data-width');
+                        fill.style.width = targetWidth;
+                    });
+                }
+            });
+        }, observerOptions);
+
+        const proofSection = document.getElementById('proof');
+        if (proofSection) observer.observe(proofSection);
+
+        // Sign In Button Action
+        document.getElementById('signInBtn').addEventListener('click', () => showToast("Redirecting to secure student SSO login..."));
+        document.getElementById('mobileSignIn').addEventListener('click', () => showToast("Redirecting to secure student SSO login..."));
+        document.getElementById('proofViewProfile').addEventListener('click', () => showToast("Loaded Arjun Sharma's verified student portfolio."));
+    </script>
+</body>
+</html>
