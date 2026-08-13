@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: zerocap-marketplace
+    runtime: java
+    buildCommand: cd webapp/src && javac -d ../out $(find . -name "*.java")
+    startCommand: cd webapp/src && java -cp ../out web.WebServer
+    envVars:
+      - key: PORT
+        value: 8080
